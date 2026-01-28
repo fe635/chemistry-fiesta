@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>离子消消乐 - 手机版</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background-color: rgba(255, 255, 255, 0.98);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 15px;
+            text-align: center;
+        }
+        
+        header {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+        
+        .version-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .version-btn {
+            padding: 10px 15px;
+            font-size: 16px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: linear-gradient(135deg, #42a5f5, #2196f3);
+            color: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            flex: 1;
+            max-width: 120px;
+        }
+        
+        .version-btn:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .version-btn.active {
+            background: linear-gradient(135deg, #66bb6a, #4caf50);
+            box-shadow: 0 0 15px rgba(76, 175, 80, 0.5);
+        }
+        
+        .instructions {
+            background-color: #f8f9fa;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: left;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .instructions h2 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1.2rem;
+        }
+        
+        .instructions p {
+            margin-bottom: 8px;
+            line-height: 1.4;
+            font-size: 0.85rem;
+        }
+        
+        .pairing-rules-container {
+            margin-top: 10px;
+            max-height: 120px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        
+        .pairing-rules {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 5px;
+        }
+        
+        .rule {
+            margin-bottom: 5px;
+            padding: 6px;
+            background-color: #e8f5e9;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            line-height: 1.2;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            background-color: #f8f9fa;
+            padding: 12px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .timer, .score, .combo {
+            font-size: 14px;
+            font-weight: bold;
+            color: #2c3e50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+        
+        .timer::before {
+            content: "⏱️";
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+        
+        .score::before {
+            content: "🏆";
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+        
+        .combo::before {
+            content: "⚡";
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            gap: 6px;
+            width: 100%;
+            height: 380px;
+            margin: 0 auto;
+            background-color: #e3f2fd;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .cell {
+            background-color: transparent;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: all 0.15s;
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+        }
+        
+        .cell:active {
+            transform: scale(0.95);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .ion {
+            font-size: 14px;
+            font-weight: bold;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 6px;
+            padding: 2px;
+            user-select: none;
+        }
+        
+        /* 离子颜色样式 */
+        .mg { background-color: #ffcc80; color: #e65100; }
+        .cl { background-color: #c8e6c9; color: #2e7d32; }
+        .na { background-color: #bbdefb; color: #1565c0; }
+        .h { background-color: #ffcdd2; color: #c62828; }
+        .oh { background-color: #e1bee7; color: #7b1fa2; }
+        .co3 { background-color: #d7ccc8; color: #5d4037; }
+        .hco3 { background-color: #f0f4c3; color: #827717; }
+        .nh4 { background-color: #b2dfdb; color: #00695c; }
+        .cu { background-color: #b39ddb; color: #4527a0; }
+        .fe { background-color: #ffab91; color: #d84315; }
+        .al { background-color: #90a4ae; color: #37474f; }
+        .ag { background-color: #f5f5f5; color: #424242; }
+        .br { background-color: #ffecb3; color: #ff8f00; }
+        .i { background-color: #d1c4e9; color: #512da8; }
+        .ba { background-color: #b2ebf2; color: #00838f; }
+        .so4 { background-color: #ffccbc; color: #bf360c; }
+        .ca { background-color: #ffe0b2; color: #ef6c00; }
+        .s { background-color: #ffd54f; color: #ff6f00; }
+        .so3 { background-color: #ffcc80; color: #e65100; }
+        .hso3 { background-color: #ffecb3; color: #ff8f00; }
+        .hs { background-color: #d1c4e9; color: #512da8; }
+        .aloh4 { background-color: #90a4ae; color: #37474f; }
+        .sio3 { background-color: #d7ccc8; color: #5d4037; }
+        .f { background-color: #c8e6c9; color: #2e7d32; }
+        .ch3coo { background-color: #e1bee7; color: #7b1fa2; }
+        .clo { background-color: #bbdefb; color: #1565c0; }
+        .zn { background-color: #b39ddb; color: #4527a0; }
+        .fe2 { background-color: #ffab91; color: #d84315; }
+        
+        .selected {
+            border: 3px solid #4caf50;
+            box-shadow: 0 0 10px #4caf50;
+        }
+        
+        .matched {
+            animation: fadeOut 0.5s forwards;
+        }
+        
+        @keyframes fadeOut {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+            100% { opacity: 0; transform: scale(0.5); }
+        }
+        
+        .combo-animation {
+            position: absolute;
+            font-size: 20px;
+            font-weight: bold;
+            color: #ff5722;
+            animation: floatUp 1s forwards;
+            z-index: 10;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+            pointer-events: none;
+        }
+        
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-50px); opacity: 0; }
+        }
+        
+        .line {
+            position: absolute;
+            background-color: #4caf50;
+            z-index: 5;
+            pointer-events: none;
+            border-radius: 2px;
+        }
+        
+        .buttons {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #42a5f5, #2196f3);
+            color: white;
+            border: none;
+            padding: 12px 10px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        #resetBtn {
+            background: linear-gradient(135deg, #ef5350, #e53935);
+        }
+        
+        #shuffleBtn {
+            background: linear-gradient(135deg, #66bb6a, #4caf50);
+        }
+        
+        #cheatBtn {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+        }
+        
+        #hintBtn {
+            background: linear-gradient(135deg, #9c27b0, #7b1fa2);
+        }
+        
+        .completion-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .completion-message {
+            background: linear-gradient(135deg, #ffffff, #f5f5f5);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 85%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .completion-message h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.6rem;
+        }
+        
+        .completion-message p {
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .completion-message .final-score {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #27ae60;
+            margin: 15px 0;
+        }
+        
+        /* 滚动条样式 */
+        .pairing-rules-container::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .pairing-rules-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 2px;
+        }
+        
+        .pairing-rules-container::-webkit-scrollbar-thumb {
+            background: #bdbdbd;
+            border-radius: 2px;
+        }
+        
+        /* 横屏适配 */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .container {
+                max-width: 95%;
+                padding: 10px;
+            }
+            
+            .game-board {
+                height: 250px;
+                grid-template-columns: repeat(6, 1fr);
+                grid-template-rows: repeat(5, 1fr);
+            }
+            
+            .instructions {
+                display: none;
+            }
+            
+            .pairing-rules-container {
+                display: none;
+            }
+            
+            .buttons {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 8px;
+            }
+            
+            button {
+                padding: 8px 5px;
+                font-size: 12px;
+            }
+        }
+        
+        /* 小屏幕手机适配 */
+        @media (max-width: 350px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .version-btn {
+                padding: 8px 10px;
+                font-size: 14px;
+                max-width: 100px;
+            }
+            
+            .game-board {
+                height: 350px;
+            }
+            
+            .ion {
+                font-size: 12px;
+            }
+            
+            .buttons {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            
+            button {
+                padding: 10px 8px;
+                font-size: 13px;
+            }
+        }
+        
+        /* 大屏幕手机适配 */
+        @media (min-width: 600px) and (max-width: 768px) {
+            .container {
+                max-width: 500px;
+            }
+            
+            .game-board {
+                height: 450px;
+            }
+            
+            .ion {
+                font-size: 16px;
+            }
+            
+            .version-btn {
+                max-width: 140px;
+                padding: 12px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>离子消消乐</h1>
+        </header>
+        
+        <div class="version-selector">
+            <button class="version-btn active" id="juniorVersion">初三版</button>
+            <button class="version-btn" id="seniorVersion">高中版</button>
+        </div>
+        
+        <div class="instructions">
+            <h2>游戏规则</h2>
+            <p>1. 依次点击离子，如果它们不能共存，并且可以通过一条直线或折线连接（最多转折一次），且路径不穿过其他离子，就会消除</p>
+            <p>2. 消除正确一次加5分，连击有额外奖励</p>
+            <p>3. 可进行提示与洗牌，得分会损失</p>
+            <p>4. 游戏在面板上没有可配对离子时结束</p>
+            <div class="pairing-rules-container">
+                <div class="pairing-rules" id="pairingRules">
+                    <!-- 配对规则将根据版本动态生成 -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="game-info">
+            <div class="timer"><span id="time">00:00</span></div>
+            <div class="score"><span id="score">0</span></div>
+            <div class="combo"><span id="combo">0</span></div>
+        </div>
+        
+        <div class="game-board" id="game-board">
+            <!-- 游戏格子将通过JavaScript动态生成 -->
+        </div>
+        
+        <div class="buttons">
+            <button id="hintBtn">提示</button>
+            <button id="shuffleBtn">洗牌</button>
+            <button id="cheatBtn">作弊</button>
+            <button id="resetBtn">重新开始</button>
+        </div>
+    </div>
+    
+    <div class="completion-overlay" id="completionOverlay">
+        <div class="completion-message">
+            <h2>游戏结束！</h2>
+            <p>没有可配对的离子了</p>
+            <p>用时: <span id="finalTime">00:00</span></p>
+            <div class="final-score">最终得分: <span id="finalScore">0</span></div>
+            <button id="playAgainBtn">再玩一次</button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态变量
+        let score = 0;
+        let timeElapsed = 0;
+        let timerInterval;
+        let isGameCompleted = false;
+        let isGameStarted = false;
+        let comboCount = 0;
+        let selectedIon = null;
+        let currentVersion = 'junior'; // 默认初三版
+        let lastClickTime = 0;
+        
+        // 离子类型 - 两个版本共用
+        const ionTypes = {
+            // 初三版离子
+            AG: { symbol: "Ag⁺", class: "ag" },
+            CL: { symbol: "Cl⁻", class: "cl" },
+            BA: { symbol: "Ba²⁺", class: "ba" },
+            CO3: { symbol: "CO₃²⁻", class: "co3" },
+            FE: { symbol: "Fe³⁺", class: "fe" },
+            OH: { symbol: "OH⁻", class: "oh" },
+            H: { symbol: "H⁺", class: "h" },
+            NH4: { symbol: "NH₄⁺", class: "nh4" },
+            SO4: { symbol: "SO₄²⁻", class: "so4" },
+            CU: { symbol: "Cu²⁺", class: "cu" },
+            MG: { symbol: "Mg²⁺", class: "mg" },
+            
+            // 高中版新增离子
+            HCO3: { symbol: "HCO₃⁻", class: "hco3" },
+            SO3: { symbol: "SO₃²⁻", class: "so3" },
+            HSO3: { symbol: "HSO₃⁻", class: "hso3" },
+            S: { symbol: "S²⁻", class: "s" },
+            HS: { symbol: "HS⁻", class: "hs" },
+            ALOH4: { symbol: "Al(OH)₄⁻", class: "aloh4" }, // 保持Al(OH)₄⁻写法
+            SIO3: { symbol: "SiO₃²⁻", class: "sio3" },
+            F: { symbol: "F⁻", class: "f" },
+            CH3COO: { symbol: "CH₃COO⁻", class: "ch3coo" },
+            CLO: { symbol: "ClO⁻", class: "clo" },
+            ZN: { symbol: "Zn²⁺", class: "zn" },
+            FE2: { symbol: "Fe²⁺", class: "fe2" },
+            AL: { symbol: "Al³⁺", class: "al" },
+            CA: { symbol: "Ca²⁺", class: "ca" },
+            I: { symbol: "I⁻", class: "i" },
+            BR: { symbol: "Br⁻", class: "br" }
+        };
+        
+        // 初三版配对规则（完整，已删去H和SO4的配对）
+        const juniorPairingRules = [
+            { ion1: 'H', ion2: 'OH', name: "H₂O" },
+            { ion1: 'H', ion2: 'CO3', name: "H₂O + CO₂↑" },
+            { ion1: 'OH', ion2: 'NH4', name: "NH₃·H₂O" },
+            { ion1: 'OH', ion2: 'MG', name: "Mg(OH)₂↓" },
+            { ion1: 'OH', ion2: 'FE', name: "Fe(OH)₃↓" },
+            { ion1: 'OH', ion2: 'CU', name: "Cu(OH)₂↓" },
+            { ion1: 'AG', ion2: 'CL', name: "AgCl↓" },
+            { ion1: 'BA', ion2: 'CO3', name: "BaCO₃↓" },
+            { ion1: 'BA', ion2: 'SO4', name: "BaSO₄↓" },
+            { ion1: 'FE', ion2: 'OH', name: "Fe(OH)₃↓" },
+            { ion1: 'CU', ion2: 'OH', name: "Cu(OH)₂↓" }
+        ];
+        
+        // 高中版配对规则（完整） - 添加碳酸氢根和氢氧根配对
+        const seniorPairingRules = [
+            { ion1: 'H', ion2: 'OH', name: "H₂O" },
+            { ion1: 'H', ion2: 'CO3', name: "H₂O + CO₂↑" },
+            { ion1: 'H', ion2: 'HCO3', name: "H₂O + CO₂↑" },
+            { ion1: 'H', ion2: 'SO3', name: "H₂O + SO₂↑" },
+            { ion1: 'H', ion2: 'HSO3', name: "H₂O + SO₂↑" },
+            { ion1: 'H', ion2: 'S', name: "H₂S↑" },
+            { ion1: 'H', ion2: 'HS', name: "H₂S↑" },
+            { ion1: 'H', ion2: 'ALOH4', name: "Al(OH)₃↓" },
+            { ion1: 'H', ion2: 'SIO3', name: "H₂SiO₃↓" },
+            { ion1: 'H', ion2: 'F', name: "HF" },
+            { ion1: 'H', ion2: 'CH3COO', name: "CH₃COOH" },
+            { ion1: 'H', ion2: 'CLO', name: "HClO" },
+            { ion1: 'OH', ion2: 'NH4', name: "NH₃·H₂O" },
+            { ion1: 'OH', ion2: 'MG', name: "Mg(OH)₂↓" },
+            { ion1: 'OH', ion2: 'AL', name: "Al(OH)₃↓" },
+            { ion1: 'OH', ion2: 'ZN', name: "Zn(OH)₂↓" },
+            { ion1: 'OH', ion2: 'FE2', name: "Fe(OH)₂↓" },
+            { ion1: 'OH', ion2: 'FE', name: "Fe(OH)₃↓" },
+            { ion1: 'OH', ion2: 'CU', name: "Cu(OH)₂↓" },
+            { ion1: 'OH', ion2: 'AG', name: "Ag₂O" },
+            // 新增碳酸氢根和氢氧根配对消除规则
+            { ion1: 'HCO3', ion2: 'OH', name: "CO₃²⁻ + H₂O" },
+            { ion1: 'AG', ion2: 'CL', name: "AgCl↓" },
+            { ion1: 'AG', ion2: 'BR', name: "AgBr↓" },
+            { ion1: 'AG', ion2: 'I', name: "AgI↓" },
+            { ion1: 'AG', ion2: 'CO3', name: "Ag₂CO₃↓" },
+            { ion1: 'AG', ion2: 'SO4', name: "Ag₂SO₄↓" },
+            { ion1: 'BA', ion2: 'CO3', name: "BaCO₃↓" },
+            { ion1: 'BA', ion2: 'SO4', name: "BaSO₄↓" },
+            { ion1: 'BA', ion2: 'SO3', name: "BaSO₃↓" },
+            { ion1: 'CA', ion2: 'CO3', name: "CaCO₃↓" },
+            { ion1: 'CA', ion2: 'SO4', name: "CaSO₄↓" },
+            { ion1: 'FE2', ion2: 'OH', name: "Fe(OH)₂↓" },
+            { ion1: 'FE2', ion2: 'CO3', name: "FeCO₃↓" },
+            { ion1: 'FE2', ion2: 'S', name: "FeS↓" },
+            { ion1: 'FE', ion2: 'OH', name: "Fe(OH)₃↓" },
+            { ion1: 'FE', ion2: 'CO3', name: "Fe(OH)₃↓和CO₂↑" },
+            { ion1: 'AL', ion2: 'CO3', name: "Al(OH)₃↓和CO₂↑" },
+            { ion1: 'AL', ion2: 'HCO3', name: "Al(OH)₃↓和CO₂↑" },
+            { ion1: 'AL', ion2: 'S', name: "Al(OH)₃↓和H₂S↑" },
+            { ion1: 'FE', ion2: 'HCO3', name: "Fe(OH)₃↓和CO₂↑" },
+            { ion1: 'MG', ion2: 'CO3', name: "MgCO₃↓" }
+        ];
+        
+        // 游戏板数据 - 调整为4列8行（竖屏长方形，格子收窄）
+        let gameBoard = [];
+        const cols = 4;
+        const rows = 8;
+        
+        // DOM元素
+        const timeDisplay = document.getElementById('time');
+        const scoreDisplay = document.getElementById('score');
+        const comboDisplay = document.getElementById('combo');
+        const hintBtn = document.getElementById('hintBtn');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+        const cheatBtn = document.getElementById('cheatBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const gameBoardElement = document.getElementById('game-board');
+        const completionOverlay = document.getElementById('completionOverlay');
+        const finalTime = document.getElementById('finalTime');
+        const finalScore = document.getElementById('finalScore');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+        const juniorVersionBtn = document.getElementById('juniorVersion');
+        const seniorVersionBtn = document.getElementById('seniorVersion');
+        const pairingRulesElement = document.getElementById('pairingRules');
+        
+        // 初始化游戏
+        function initGame() {
+            score = 0;
+            timeElapsed = 0;
+            comboCount = 0;
+            isGameCompleted = false;
+            isGameStarted = false;
+            selectedIon = null;
+            
+            scoreDisplay.textContent = score;
+            comboDisplay.textContent = comboCount;
+            updateTimeDisplay();
+            
+            // 清空游戏板
+            gameBoardElement.innerHTML = '';
+            gameBoard = [];
+            
+            // 创建游戏板
+            for (let row = 0; row < rows; row++) {
+                gameBoard[row] = [];
+                for (let col = 0; col < cols; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                    
+                    // 根据当前版本随机分配离子类型
+                    const ionType = getRandomIonType();
+                    gameBoard[row][col] = ionType;
+                    
+                    const ion = document.createElement('div');
+                    ion.className = `ion ${ionTypes[ionType].class}`;
+                    ion.textContent = ionTypes[ionType].symbol;
+                    cell.appendChild(ion);
+                    
+                    cell.addEventListener('click', () => handleCellClick(row, col));
+                    gameBoardElement.appendChild(cell);
+                }
+            }
+            
+            // 更新规则显示
+            updateRulesDisplay();
+            
+            // 停止计时器
+            clearInterval(timerInterval);
+            
+            // 隐藏完成界面
+            completionOverlay.style.display = 'none';
+        }
+        
+        // 根据当前版本获取随机离子类型
+        function getRandomIonType() {
+            if (currentVersion === 'junior') {
+                // 初三版只包含初中常见离子
+                const juniorIons = ['H', 'OH', 'CL', 'AG', 'CO3', 'BA', 'FE', 'NH4', 'SO4', 'CU', 'MG'];
+                return juniorIons[Math.floor(Math.random() * juniorIons.length)];
+            } else {
+                // 高中版包含更多离子种类，增加H和OH的比例，并确保分散分布
+                const seniorIons = [
+                    'H', 'H', 'H', 'H', 'H', 'H', 'H', 'H',
+                    'OH', 'OH', 'OH', 'OH', 'OH', 'OH', 'OH', 'OH',
+                    'CL', 'AG', 'CO3', 'BA', 'FE', 'NH4', 'SO4', 'CU', 'MG',
+                    'HCO3', 'SO3', 'HSO3', 'S', 'HS', 'ALOH4', 'SIO3', 'F', 'CH3COO', 'CLO', 'ZN', 'FE2', 'AL', 'CA', 'I', 'BR'
+                ];
+                return seniorIons[Math.floor(Math.random() * seniorIons.length)];
+            }
+        }
+        
+        // 更新规则显示 - 显示所有规则
+        function updateRulesDisplay() {
+            pairingRulesElement.innerHTML = '';
+            
+            // 根据当前版本显示相应的规则
+            const rulesToShow = currentVersion === 'junior' ? juniorPairingRules : seniorPairingRules;
+            
+            // 显示所有规则
+            rulesToShow.forEach(rule => {
+                const ruleElement = document.createElement('div');
+                ruleElement.className = 'rule';
+                
+                // 确保离子符号存在
+                const ion1Symbol = ionTypes[rule.ion1] ? ionTypes[rule.ion1].symbol : rule.ion1;
+                const ion2Symbol = ionTypes[rule.ion2] ? ionTypes[rule.ion2].symbol : rule.ion2;
+                
+                ruleElement.textContent = `${ion1Symbol} + ${ion2Symbol} → ${rule.name}`;
+                pairingRulesElement.appendChild(ruleElement);
+            });
+        }
+        
+        // 初三版离子列表
+        const juniorIons = ['H', 'OH', 'CL', 'AG', 'CO3', 'BA', 'FE', 'NH4', 'SO4', 'CU', 'MG'];
+        
+        // 开始计时器
+        function startTimer() {
+            if (isGameStarted) return;
+            
+            isGameStarted = true;
+            clearInterval(timerInterval);
+            updateTimeDisplay();
+            timerInterval = setInterval(() => {
+                timeElapsed++;
+                updateTimeDisplay();
+            }, 1000);
+        }
+        
+        // 更新时间显示
+        function updateTimeDisplay() {
+            const minutes = Math.floor(timeElapsed / 60).toString().padStart(2, '0');
+            const seconds = (timeElapsed % 60).toString().padStart(2, '0');
+            timeDisplay.textContent = `${minutes}:${seconds}`;
+        }
+        
+        // 处理格子点击
+        function handleCellClick(row, col) {
+            // 防止快速连续点击
+            const now = Date.now();
+            if (now - lastClickTime < 150) return;
+            lastClickTime = now;
+            
+            // 如果游戏尚未开始，启动计时器
+            if (!isGameStarted) {
+                startTimer();
+            }
+            
+            const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+            const ionType = gameBoard[row][col];
+            
+            // 如果没有离子，不执行任何操作
+            if (!ionType) return;
+            
+            // 如果没有选择离子，选择当前离子
+            if (!selectedIon) {
+                // 先清除之前可能存在的选择状态
+                document.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
+                selectedIon = { row, col, type: ionType };
+                cell.classList.add('selected');
+                return;
+            }
+            
+            // 如果已经选择了一个离子，检查当前点击的离子是否与已选离子匹配
+            if (selectedIon) {
+                // 检查是否点击了同一个离子
+                if (selectedIon.row === row && selectedIon.col === col) {
+                    // 取消选择
+                    cell.classList.remove('selected');
+                    selectedIon = null;
+                    return;
+                }
+                
+                // 检查是否有匹配的规则
+                const match = checkForMatch(selectedIon.type, ionType);
+                if (match) {
+                    // 检查是否可以连接
+                    const path = findPath(selectedIon.row, selectedIon.col, row, col);
+                    if (path) {
+                        // 显示连接线
+                        drawLine(path);
+                        // 消除这两个离子
+                        setTimeout(() => {
+                            eliminateIons(selectedIon.row, selectedIon.col, row, col, match);
+                        }, 400);
+                    } else {
+                        // 无法连接，取消选择并选择新离子
+                        const prevCell = document.querySelector(`.cell[data-row="${selectedIon.row}"][data-col="${selectedIon.col}"]`);
+                        prevCell.classList.remove('selected');
+                        selectedIon = { row, col, type: ionType };
+                        cell.classList.add('selected');
+                        // 连击中断
+                        comboCount = 0;
+                        comboDisplay.textContent = comboCount;
+                    }
+                } else {
+                    // 没有匹配，取消选择并选择新离子
+                    const prevCell = document.querySelector(`.cell[data-row="${selectedIon.row}"][data-col="${selectedIon.col}"]`);
+                    prevCell.classList.remove('selected');
+                    selectedIon = { row, col, type: ionType };
+                    cell.classList.add('selected');
+                    // 连击中断
+                    comboCount = 0;
+                    comboDisplay.textContent = comboCount;
+                }
+            }
+        }
+        
+        // 检查两个离子是否匹配
+        function checkForMatch(ionType1, ionType2) {
+            // 根据当前版本选择规则集
+            const rules = currentVersion === 'junior' ? juniorPairingRules : seniorPairingRules;
+            
+            // 优化匹配检查，直接查找而不是遍历所有规则
+            for (const rule of rules) {
+                if ((rule.ion1 === ionType1 && rule.ion2 === ionType2) ||
+                    (rule.ion1 === ionType2 && rule.ion2 === ionType1)) {
+                    return rule;
+                }
+            }
+            return null;
+        }
+        
+        // 寻找连接路径
+        function findPath(row1, col1, row2, col2) {
+            // 如果两个位置相同，直接返回
+            if (row1 === row2 && col1 === col2) return null;
+            
+            // 检查直线连接（水平或垂直）
+            if (row1 === row2) {
+                // 水平直线
+                let startCol = Math.min(col1, col2);
+                let endCol = Math.max(col1, col2);
+                let valid = true;
+                for (let c = startCol + 1; c < endCol; c++) {
+                    if (gameBoard[row1][c] !== null) {
+                        valid = false;
+                        break;
+                    }
+                }
+                if (valid) {
+                    return [{row: row1, col: col1}, {row: row2, col: col2}];
+                }
+            }
+            
+            if (col1 === col2) {
+                // 垂直直线
+                let startRow = Math.min(row1, row2);
+                let endRow = Math.max(row1, row2);
+                let valid = true;
+                for (let r = startRow + 1; r < endRow; r++) {
+                    if (gameBoard[r][col1] !== null) {
+                        valid = false;
+                        break;
+                    }
+                }
+                if (valid) {
+                    return [{row: row1, col: col1}, {row: row2, col: col2}];
+                }
+            }
+            
+            // 检查一个转折点的连接
+            // 水平-垂直
+            if (gameBoard[row1][col2] === null) {
+                let valid1 = true;
+                let startCol1 = Math.min(col1, col2);
+                let endCol1 = Math.max(col1, col2);
+                for (let c = startCol1 + 1; c < endCol1; c++) {
+                    if (gameBoard[row1][c] !== null) {
+                        valid1 = false;
+                        break;
+                    }
+                }
+                
+                let valid2 = true;
+                let startRow1 = Math.min(row1, row2);
+                let endRow1 = Math.max(row1, row2);
+                for (let r = startRow1 + 1; r < endRow1; r++) {
+                    if (gameBoard[r][col2] !== null) {
+                        valid2 = false;
+                        break;
+                    }
+                }
+                
+                if (valid1 && valid2) {
+                    return [{row: row1, col: col1}, {row: row1, col: col2}, {row: row2, col: col2}];
+                }
+            }
+            
+            // 垂直-水平
+            if (gameBoard[row2][col1] === null) {
+                let valid1 = true;
+                let startRow2 = Math.min(row1, row2);
+                let endRow2 = Math.max(row1, row2);
+                for (let r = startRow2 + 1; r < endRow2; r++) {
+                    if (gameBoard[r][col1] !== null) {
+                        valid1 = false;
+                        break;
+                    }
+                }
+                
+                let valid2 = true;
+                let startCol2 = Math.min(col1, col2);
+                let endCol2 = Math.max(col1, col2);
+                for (let c = startCol2 + 1; c < endCol2; c++) {
+                    if (gameBoard[row2][c] !== null) {
+                        valid2 = false;
+                        break;
+                    }
+                }
+                
+                if (valid1 && valid2) {
+                    return [{row: row1, col: col1}, {row: row2, col: col1}, {row: row2, col: col2}];
+                }
+            }
+            
+            return null;
+        }
+        
+        // 绘制连接线
+        function drawLine(path) {
+            // 清除之前的线
+            document.querySelectorAll('.line').forEach(line => line.remove());
+            
+            // 计算每个格子的尺寸
+            const cellSize = gameBoardElement.offsetWidth / cols;
+            const cellHeight = gameBoardElement.offsetHeight / rows;
+            
+            for (let i = 0; i < path.length - 1; i++) {
+                const point1 = path[i];
+                const point2 = path[i + 1];
+                
+                const line = document.createElement('div');
+                line.className = 'line';
+                
+                // 计算线的位置和尺寸 - 使线出现在方块中央
+                if (point1.row === point2.row) {
+                    // 水平线
+                    const startCol = Math.min(point1.col, point2.col);
+                    const endCol = Math.max(point1.col, point2.col);
+                    line.style.width = `${(endCol - startCol) * cellSize}px`;
+                    line.style.height = '3px';
+                    line.style.top = `${point1.row * cellHeight + cellHeight / 2 - 1.5}px`;
+                    line.style.left = `${startCol * cellSize + cellSize / 2}px`;
+                } else {
+                    // 垂直线
+                    const startRow = Math.min(point1.row, point2.row);
+                    const endRow = Math.max(point1.row, point2.row);
+                    line.style.width = '3px';
+                    line.style.height = `${(endRow - startRow) * cellHeight}px`;
+                    line.style.top = `${startRow * cellHeight + cellHeight / 2}px`;
+                    line.style.left = `${point1.col * cellSize + cellSize / 2 - 1.5}px`;
+                }
+                
+                gameBoardElement.appendChild(line);
+            }
+        }
+        
+        // 消除离子
+        function eliminateIons(row1, col1, row2, col2, rule) {
+            // 计算得分 - 连对一次加5分，有连击奖励
+            const baseScore = 5;
+            const comboBonus = comboCount * 5;
+            const totalScore = baseScore + comboBonus;
+            score += totalScore;
+            scoreDisplay.textContent = score;
+            
+            // 增加连击
+            comboCount++;
+            comboDisplay.textContent = comboCount;
+            
+            // 显示连击动画
+            showComboAnimation(comboCount, rule.name);
+            
+            // 消除动画
+            const cell1 = document.querySelector(`.cell[data-row="${row1}"][data-col="${col1}"]`);
+            const cell2 = document.querySelector(`.cell[data-row="${row2}"][data-col="${col2}"]`);
+            
+            cell1.classList.add('matched');
+            cell2.classList.add('matched');
+            
+            // 延迟后更新游戏板
+            setTimeout(() => {
+                // 清除连接线
+                document.querySelectorAll('.line').forEach(line => line.remove());
+                
+                // 清除离子
+                gameBoard[row1][col1] = null;
+                gameBoard[row2][col2] = null;
+                
+                cell1.innerHTML = '';
+                cell2.innerHTML = '';
+                cell1.classList.remove('selected', 'matched');
+                cell2.classList.remove('selected', 'matched');
+                
+                // 重置选择
+                selectedIon = null;
+                
+                // 检查游戏是否结束
+                checkGameOver();
+            }, 400);
+        }
+        
+        // 显示连击动画
+        function showComboAnimation(combo, compoundName) {
+            const animation = document.createElement('div');
+            animation.className = 'combo-animation';
+            animation.textContent = `${compoundName}! 连击 x${combo}!`;
+            animation.style.left = '50%';
+            animation.style.top = '50%';
+            animation.style.transform = 'translate(-50%, -50%)';
+            
+            document.body.appendChild(animation);
+            
+            setTimeout(() => {
+                document.body.removeChild(animation);
+            }, 800);
+        }
+        
+        // 检查游戏是否结束
+        function checkGameOver() {
+            // 收集所有离子位置
+            const ions = [];
+            for (let row = 0; row < rows; row++) {
+                for (let col = 0; col < cols; col++) {
+                    if (gameBoard[row][col]) {
+                        ions.push({row, col, type: gameBoard[row][col]});
+                    }
+                }
+            }
+            
+            // 检查是否还有可配对的离子
+            for (let i = 0; i < ions.length; i++) {
+                for (let j = i + 1; j < ions.length; j++) {
+                    if (checkForMatch(ions[i].type, ions[j].type) && findPath(ions[i].row, ions[i].col, ions[j].row, ions[j].col)) {
+                        return; // 还有可配对的离子，游戏继续
+                    }
+                }
+            }
+            
+            // 如果没有找到任何可配对的离子，游戏结束
+            gameCompleted();
+        }
+        
+        // 游戏完成
+        function gameCompleted() {
+            isGameCompleted = true;
+            clearInterval(timerInterval);
+            
+            finalTime.textContent = timeDisplay.textContent;
+            finalScore.textContent = score;
+            
+            // 显示完成界面
+            completionOverlay.style.display = 'flex';
+        }
+        
+        // 提示功能
+        function showHint() {
+            // 扣三分
+            score = Math.max(0, score - 3);
+            scoreDisplay.textContent = score;
+            
+            // 查找可配对的离子
+            for (let row1 = 0; row1 < rows; row1++) {
+                for (let col1 = 0; col1 < cols; col1++) {
+                    const ionType1 = gameBoard[row1][col1];
+                    if (!ionType1) continue;
+                    
+                    for (let row2 = 0; row2 < rows; row2++) {
+                        for (let col2 = 0; col2 < cols; col2++) {
+                            if (row1 === row2 && col1 === col2) continue;
+                            
+                            const ionType2 = gameBoard[row2][col2];
+                            if (!ionType2) continue;
+                            
+                            if (checkForMatch(ionType1, ionType2) && findPath(row1, col1, row2, col2)) {
+                                // 高亮显示可配对的离子
+                                const cell1 = document.querySelector(`.cell[data-row="${row1}"][data-col="${col1}"]`);
+                                const cell2 = document.querySelector(`.cell[data-row="${row2}"][data-col="${col2}"]`);
+                                
+                                cell1.style.boxShadow = '0 0 12px #ff5722';
+                                cell2.style.boxShadow = '0 0 12px #ff5722';
+                                
+                                setTimeout(() => {
+                                    cell1.style.boxShadow = '';
+                                    cell2.style.boxShadow = '';
+                                }, 1500);
+                                
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        // 洗牌功能
+        function shuffleBoard() {
+            // 扣5分
+            score = Math.max(0, score - 5);
+            scoreDisplay.textContent = score;
+            
+            // 收集所有离子类型
+            const allIons = [];
+            for (let row = 0; row < rows; row++) {
+                for (let col = 0; col < cols; col++) {
+                    if (gameBoard[row][col]) {
+                        allIons.push(gameBoard[row][col]);
+                    }
+                }
+            }
+            
+            // 随机打乱离子顺序
+            for (let i = allIons.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [allIons[i], allIons[j]] = [allIons[j], allIons[i]];
+            }
+            
+            // 重新分配离子到游戏板
+            let index = 0;
+            for (let row = 0; row < rows; row++) {
+                for (let col = 0; col < cols; col++) {
+                    if (gameBoard[row][col]) {
+                        gameBoard[row][col] = allIons[index];
+                        index++;
+                        
+                        // 更新DOM
+                        const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+                        cell.innerHTML = '';
+                        const ion = document.createElement('div');
+                        ion.className = `ion ${ionTypes[gameBoard[row][col]].class}`;
+                        ion.textContent = ionTypes[gameBoard[row][col]].symbol;
+                        cell.appendChild(ion);
+                    }
+                }
+            }
+            
+            // 重置选择
+            selectedIon = null;
+        }
+        
+        // 作弊功能 - 在空位上投放氢离子和氢氧根离子
+        function cheatFillBoard() {
+            // 扣10分
+            score = Math.max(0, score - 10);
+            scoreDisplay.textContent = score;
+            
+            // 收集所有空位
+            const emptyCells = [];
+            for (let row = 0; row < rows; row++) {
+                for (let col = 0; col < cols; col++) {
+                    if (!gameBoard[row][col]) {
+                        emptyCells.push({row, col});
+                    }
+                }
+            }
+            
+            // 随机决定第一个离子是H还是OH
+            let firstIon = Math.random() > 0.5 ? 'H' : 'OH';
+            
+            // 填充空位，交替放置H和OH
+            emptyCells.forEach((cell, index) => {
+                const ionType = index % 2 === 0 ? firstIon : (firstIon === 'H' ? 'OH' : 'H');
+                gameBoard[cell.row][cell.col] = ionType;
+                
+                // 更新DOM
+                const cellElement = document.querySelector(`.cell[data-row="${cell.row}"][data-col="${cell.col}"]`);
+                const ion = document.createElement('div');
+                ion.className = `ion ${ionTypes[ionType].class}`;
+                ion.textContent = ionTypes[ionType].symbol;
+                cellElement.appendChild(ion);
+            });
+            
+            // 重置选择
+            selectedIon = null;
+        }
+        
+        // 切换版本
+        function switchVersion(version) {
+            currentVersion = version;
+            
+            // 更新按钮状态
+            juniorVersionBtn.classList.toggle('active', version === 'junior');
+            seniorVersionBtn.classList.toggle('active', version === 'senior');
+            
+            // 重新初始化游戏
+            initGame();
+        }
+        
+        // 初始化游戏
+        initGame();
+        
+        // 添加事件监听器
+        hintBtn.addEventListener('click', showHint);
+        shuffleBtn.addEventListener('click', shuffleBoard);
+        cheatBtn.addEventListener('click', cheatFillBoard);
+        resetBtn.addEventListener('click', initGame);
+        
+        // 修复"再玩一次"按钮问题
+        playAgainBtn.onclick = function() {
+            completionOverlay.style.display = 'none';
+            initGame();
+        };
+        
+        // 版本切换事件
+        juniorVersionBtn.addEventListener('click', () => switchVersion('junior'));
+        seniorVersionBtn.addEventListener('click', () => switchVersion('senior'));
+    </script>
+</body>
+</html>
